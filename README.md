@@ -16,14 +16,18 @@ A web inbox with a Python API and n8n workflows.
 
 ### Still to build
 
-- [ ] Select an inbox email and display its actual conversation in the conversation panel.
-- [ ] Save drafts through the API and persist them in SQLite.
-- [ ] Add a safe send-reply flow with confirmation and idempotency.
-- [ ] Connect Gmail authentication and message synchronization.
-- [ ] Add the n8n automation workflows and connect them to the API.
-- [ ] Add the assistant's classification, summaries, action suggestions, and draft generation.
-- [ ] Add automated API and browser-flow tests.
-- [ ] Review authentication, authorization, secret storage, and personal-data handling before connecting a real mailbox.
+Rough effort for one experienced full-stack developer, assuming access to required Google and AI-provider accounts:
+
+- [ ] Select an inbox email and display its actual conversation in the conversation panel — **2–4 hours**.
+- [ ] Save drafts through the API and persist them in SQLite — **3–5 hours**.
+- [ ] Add a safe send-reply flow with confirmation and idempotency — **1–2 days**.
+- [ ] Connect Gmail authentication and message synchronization — **1–3 days**.
+- [ ] Add the n8n automation workflows and connect them to the API — **4–8 hours**.
+- [ ] Add the assistant's classification, summaries, action suggestions, and draft generation — **1–2 days**.
+- [ ] Add automated API and browser-flow tests — **4–8 hours**.
+- [ ] Review authentication, authorization, secret storage, and personal-data handling before connecting a real mailbox — **4–8 hours**.
+
+**Estimated remaining hands-on work: about 5–10 focused working days.** This is a planning range, not a deadline; account setup, Google OAuth review, deployment, and troubleshooting can add calendar time.
 
 ## Run locally
 
