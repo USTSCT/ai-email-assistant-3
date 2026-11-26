@@ -49,6 +49,31 @@ textarea {
   width: 100%;
 }
 
+.email-select {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.email-select:hover,
+.email-select:focus-visible,
+.email-select[aria-pressed="true"] {
+  outline: 2px solid #5278c7;
+  outline-offset: 2px;
+}
+
+.email-select h3,
+.thread-message h3 {
+  margin-top: 0;
+}
+
+.thread-message + .thread-message {
+  margin-top: 0.75rem;
+}
+
 @media (max-width: 600px) {
   body {
     padding: 0.5rem;

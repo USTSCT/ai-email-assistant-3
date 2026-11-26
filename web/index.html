@@ -78,22 +78,17 @@
       <p id="email-load-status" role="status" aria-live="polite"></p>
       <div id="email-list" aria-live="polite"></div>
     </section>
-<section aria-labelledby="thread-title">
-  <h2 id="thread-title">Conversation</h2>
-
-  <article>
-    <h3>Alex Morgan</h3>
-    <p>Could you send me the latest project timeline?</p>
-    <time datetime="2026-11-26T09:15">Today, 09:15</time>
-  </article>
-
-  <form>
-    <label for="reply">Your reply</label>
-    <textarea id="reply" rows="5" placeholder="Write a reply..."></textarea>
-    <button type="button">Save draft</button>
-    <button type="submit">Send reply</button>
-  </form>
-</section>
+    <section aria-labelledby="thread-title">
+      <h2 id="thread-title">Conversation</h2>
+      <p id="thread-status" role="status" aria-live="polite">Select an email to view its conversation.</p>
+      <div id="thread-messages" aria-live="polite"></div>
+      <form id="draft-form">
+        <label for="reply">Reply draft</label>
+        <textarea id="reply" rows="5" maxlength="20000" placeholder="Write a draft reply…" disabled></textarea>
+        <button id="save-draft" type="submit" disabled>Save draft</button>
+        <p id="draft-status" role="status" aria-live="polite">Choose an email before drafting a reply.</p>
+      </form>
+    </section>
   </main>
   <script src="app.js" defer></script>
 </body>
