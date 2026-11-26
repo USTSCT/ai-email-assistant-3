@@ -1,0 +1,100 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mail Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mail Assistant</h1>
+      <p>Your inbox at a glance</p>
+    </header>
+
+    <section aria-labelledby="today-title">
+      <h2 id="today-title">Today</h2>
+      <p>Today's overview and priority messages will appear here.</p>
+    </section>
+
+    <section aria-labelledby="inbox-title">
+      <h2 id="inbox-title">Inbox</h2>
+
+      <form>
+        <label>
+          Search
+          <input type="search" placeholder="Search subject or message">
+        </label>
+
+        <label>
+          Category
+          <select>
+            <option>All categories</option>
+            <option>Client</option>
+            <option>Invoice</option>
+            <option>Appointment</option>
+            <option>Newsletter</option>
+            <option>Likely spam</option>
+            <option>Other</option>
+          </select>
+        </label>
+
+        <label>
+          Priority
+          <select>
+            <option>All priorities</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+          </select>
+        </label>
+
+        <label>
+          Status
+          <select>
+            <option>All statuses</option>
+            <option>To process</option>
+            <option>Draft ready</option>
+            <option>Replied</option>
+            <option>Ignored</option>
+          </select>
+        </label>
+        <label>
+          Sender
+          <input type="search" id="sender-filter" placeholder="Filter by sender">
+        </label>
+
+        <label>
+          From date
+          <input type="date" id="date-from">
+        </label>
+
+        <label>
+          To date
+          <input type="date" id="date-to">
+        </label>
+      </form>
+      <p id="email-load-status" role="status" aria-live="polite"></p>
+      <div id="email-list" aria-live="polite"></div>
+    </section>
+<section aria-labelledby="thread-title">
+  <h2 id="thread-title">Conversation</h2>
+
+  <article>
+    <h3>Alex Morgan</h3>
+    <p>Could you send me the latest project timeline?</p>
+    <time datetime="2026-11-26T09:15">Today, 09:15</time>
+  </article>
+
+  <form>
+    <label for="reply">Your reply</label>
+    <textarea id="reply" rows="5" placeholder="Write a reply..."></textarea>
+    <button type="button">Save draft</button>
+    <button type="submit">Send reply</button>
+  </form>
+</section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
