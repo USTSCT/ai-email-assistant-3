@@ -5,3 +5,7 @@ __pycache__/
 *.py[cod]
 data/*.sqlite3
 data/*.db
+n8n/.data/
+n8n/.npm-cache/
+n8n/.npm-cache-run-*/
+n8n/local/

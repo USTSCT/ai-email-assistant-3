@@ -1,12 +1,28 @@
 const inbox = document.querySelector('[aria-labelledby="inbox-title"]');
 const emailList = inbox.querySelector('#email-list');
 const loadStatus = inbox.querySelector('#email-load-status');
+const connectGmailLink = document.querySelector('#connect-gmail');
+const authStatus = document.querySelector('#auth-status');
+const syncButton = document.querySelector('#sync-inbox');
+const syncStatus = document.querySelector('#sync-status');
 const threadStatus = document.querySelector('#thread-status');
 const threadMessages = document.querySelector('#thread-messages');
+const aiConsent = document.querySelector('#ai-share-consent');
+const aiInstruction = document.querySelector('#ai-instruction');
+const aiStatus = document.querySelector('#ai-status');
+const aiResult = document.querySelector('#ai-result');
+const aiButtons = [...document.querySelectorAll('[data-ai-action]')];
 const draftForm = document.querySelector('#draft-form');
 const draftInput = document.querySelector('#reply');
 const saveDraftButton = document.querySelector('#save-draft');
 const draftStatus = document.querySelector('#draft-status');
+const reviewSendButton = document.querySelector('#review-send');
+const sendDialog = document.querySelector('#send-dialog');
+const sendRecipient = document.querySelector('#send-recipient');
+const sendPreview = document.querySelector('#send-preview');
+const sendStatus = document.querySelector('#send-status');
+const cancelSendButton = document.querySelector('#cancel-send');
+const confirmSendButton = document.querySelector('#confirm-send');
 const searchInput = inbox.querySelector('input[type="search"]');
 const senderInput = inbox.querySelector('#sender-filter');
 const dateFrom = inbox.querySelector('#date-from');
@@ -17,6 +33,7 @@ const [categoryFilter, priorityFilter, statusFilter] =
 let emails = [];
 let threadRequestNumber = 0;
 let selectedEmailId = null;
+let pendingDemoSend = null;
 const categoryValues = {
   client: 'client',
   invoice: 'facture',
@@ -66,6 +83,10 @@ function renderEmails() {
   updateInbox();
 }
 
+function updateReviewSendButton() {
+  reviewSendButton.disabled = selectedEmailId === null || !draftInput.value.trim();
+}
+
 async function openConversation(email, selectedButton) {
   const requestNumber = ++threadRequestNumber;
   selectedEmailId = email.id;
@@ -77,6 +98,11 @@ async function openConversation(email, selectedButton) {
   draftInput.value = '';
   draftInput.disabled = true;
   saveDraftButton.disabled = true;
+  reviewSendButton.disabled = true;
+  aiConsent.checked = false;
+  aiResult.replaceChildren();
+  aiStatus.textContent = 'Loading conversation…';
+  aiButtons.forEach((button) => { button.disabled = true; });
   draftStatus.textContent = 'Loading saved draft…';
 
   try {
@@ -103,6 +129,8 @@ async function openConversation(email, selectedButton) {
     });
 
     threadStatus.textContent = `${data.emails.length} message${data.emails.length === 1 ? '' : 's'} in this conversation.`;
+    aiStatus.textContent = 'Choose an AI action. The conversation is sent only after you check the consent box and request an action.';
+    aiButtons.forEach((button) => { button.disabled = false; });
   } catch (error) {
     if (requestNumber !== threadRequestNumber) return;
     threadStatus.textContent = `Could not load conversation: ${error.message}`;
@@ -121,13 +149,132 @@ async function openConversation(email, selectedButton) {
     draftStatus.textContent = data.draft ? 'Saved draft loaded.' : 'No saved draft for this email yet.';
     draftInput.disabled = false;
     saveDraftButton.disabled = false;
+    updateReviewSendButton();
   } catch (error) {
     if (requestNumber !== threadRequestNumber) return;
     draftStatus.textContent = `Could not load saved draft: ${error.message}`;
     draftInput.disabled = false;
     saveDraftButton.disabled = false;
+    updateReviewSendButton();
   }
 }
+
+aiButtons.forEach((button) => {
+  button.addEventListener('click', async () => {
+    if (selectedEmailId === null) return;
+    const action = button.dataset.aiAction;
+    if (!aiConsent.checked) {
+      aiStatus.textContent = 'Check the consent box before sharing this conversation with the AI provider.';
+      return;
+    }
+
+    aiButtons.forEach((item) => { item.disabled = true; });
+    aiStatus.textContent = 'Requesting AI assistance…';
+    aiResult.replaceChildren();
+    try {
+      const response = await fetch(`/emails/${encodeURIComponent(selectedEmailId)}/assist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          share_with_ai: true,
+          instruction: aiInstruction.value,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'AI request failed');
+
+      const result = data.result;
+      if (action === 'draft_reply') {
+        draftInput.value = result.draft;
+        draftStatus.textContent = 'AI draft generated. Review and edit it before saving or recording a reply.';
+        updateReviewSendButton();
+        const text = document.createElement('p');
+        text.textContent = 'Draft added to the reply box for your review. It has not been sent.';
+        aiResult.append(text);
+      } else if (action === 'suggest_actions') {
+        const list = document.createElement('ul');
+        result.actions.forEach((item) => {
+          const row = document.createElement('li');
+          row.textContent = item;
+          list.append(row);
+        });
+        aiResult.append(list);
+      } else {
+        const output = document.createElement('p');
+        output.textContent = action === 'summarize'
+          ? result.summary
+          : `Category: ${result.category} · Priority: ${result.priority} · Review suggested: ${result.needs_review ? 'yes' : 'no'}`;
+        aiResult.append(output);
+      }
+      aiStatus.textContent = 'AI result ready. Check it for accuracy before acting.';
+    } catch (error) {
+      aiStatus.textContent = `AI assistance unavailable: ${error.message}`;
+    } finally {
+      aiConsent.checked = false;
+      aiButtons.forEach((item) => { item.disabled = selectedEmailId === null; });
+    }
+  });
+});
+
+function createIdempotencyKey() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+draftInput.addEventListener('input', updateReviewSendButton);
+
+reviewSendButton.addEventListener('click', () => {
+  const email = emails.find((item) => String(item.id) === String(selectedEmailId));
+  if (!email || !draftInput.value.trim()) return;
+
+  pendingDemoSend = {
+    emailId: email.id,
+    bodyText: draftInput.value,
+    idempotencyKey: createIdempotencyKey(),
+  };
+  sendRecipient.textContent = `To: ${email.sender}`;
+  sendPreview.textContent = pendingDemoSend.bodyText;
+  sendStatus.textContent = '';
+  confirmSendButton.disabled = false;
+  sendDialog.showModal();
+});
+
+cancelSendButton.addEventListener('click', () => {
+  pendingDemoSend = null;
+  sendDialog.close();
+});
+
+confirmSendButton.addEventListener('click', async () => {
+  if (!pendingDemoSend) return;
+  const attempt = pendingDemoSend;
+  confirmSendButton.disabled = true;
+  sendStatus.textContent = 'Recording demo reply…';
+
+  try {
+    const response = await fetch(`/emails/${encodeURIComponent(attempt.emailId)}/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        body_text: attempt.bodyText,
+        idempotency_key: attempt.idempotencyKey,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not record this demo reply');
+    }
+
+    draftStatus.textContent = data.created
+      ? 'Demo reply recorded locally; no email was delivered.'
+      : 'This demo reply was already recorded; no duplicate was created.';
+    pendingDemoSend = null;
+    sendDialog.close();
+  } catch (error) {
+    sendStatus.textContent = `Could not record demo reply: ${error.message}. You can retry safely.`;
+    confirmSendButton.disabled = false;
+  }
+});
 
 draftForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -225,4 +372,46 @@ async function loadEmails() {
   }
 }
 
+async function loadAuthStatus() {
+  syncButton.disabled = true;
+  try {
+    const response = await fetch('/auth/status');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not check Gmail connection');
+    if (data.connected) {
+      const scopes = data.scope.split(/\s+/).filter(Boolean);
+      const canReadInbox = scopes.includes('https://www.googleapis.com/auth/gmail.readonly');
+      authStatus.textContent = canReadInbox
+        ? 'Gmail connected with read-only inbox access.'
+        : 'Gmail connected. Reconnect and approve read-only inbox access before syncing.';
+      connectGmailLink.hidden = canReadInbox;
+      syncButton.disabled = !canReadInbox;
+    } else {
+      authStatus.textContent = 'Gmail is not connected.';
+      connectGmailLink.hidden = false;
+      syncButton.disabled = true;
+    }
+  } catch (error) {
+    authStatus.textContent = `Could not check Gmail connection: ${error.message}`;
+    syncButton.disabled = true;
+  }
+}
+
+syncButton.addEventListener('click', async () => {
+  syncButton.disabled = true;
+  syncStatus.textContent = 'Syncing up to 30 recent Gmail messages…';
+  try {
+    const response = await fetch('/sync', { method: 'POST' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Inbox sync failed');
+    syncStatus.textContent = `Inbox sync complete. ${data.imported} new messages imported.`;
+    await loadEmails();
+  } catch (error) {
+    syncStatus.textContent = `Inbox sync failed: ${error.message}`;
+  } finally {
+    await loadAuthStatus();
+  }
+});
+
 loadEmails();
+loadAuthStatus();

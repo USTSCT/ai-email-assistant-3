@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS sync_runs (
     error_message TEXT
 );
 
+CREATE TABLE IF NOT EXISTS google_oauth_tokens (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    access_token TEXT NOT NULL,
+    refresh_token TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    scope TEXT NOT NULL DEFAULT '',
+    token_type TEXT NOT NULL DEFAULT 'Bearer',
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_emails_received_at
     ON emails(received_at);
 

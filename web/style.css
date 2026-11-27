@@ -49,6 +49,55 @@ textarea {
   width: 100%;
 }
 
+.ai-assistant {
+  border-color: #b9c7db;
+  background: #f8faff;
+}
+
+.ai-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  max-width: 48rem;
+  margin: 0.8rem 0;
+}
+
+.ai-consent input {
+  margin: 0.2rem 0 0;
+}
+
+#ai-instruction {
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#ai-result:empty {
+  display: none;
+}
+
+.gmail-connection {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.gmail-connection p {
+  margin: 0;
+  color: #52606d;
+}
+
+#connect-gmail[hidden] {
+  display: none;
+}
+
 .email-select {
   width: 100%;
   border: 0;
@@ -72,6 +121,39 @@ textarea {
 
 .thread-message + .thread-message {
   margin-top: 0.75rem;
+}
+
+dialog {
+  width: min(100% - 2rem, 36rem);
+  border: 1px solid #d8dee8;
+  border-radius: 10px;
+  color: #1f2937;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+
+#send-preview {
+  padding: 0.75rem;
+  background: #f3f5f8;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.demo-send-note {
+  padding: 0.75rem;
+  background: #fff7df;
+  border-radius: 6px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 @media (max-width: 600px) {

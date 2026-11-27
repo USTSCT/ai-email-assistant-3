@@ -1,0 +1,56 @@
+{
+  "name": "Mail Assistant — Hosted Manual Gmail Sync",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "94db4f08-1800-4e81-bf97-59f882ea2b0f",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE_WITH_QUICK_TUNNEL_HOST.trycloudflare.com/sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "46a71eb2-41d2-4d8d-8cb0-f0e8d57fbcbe",
+      "name": "Sync Gmail through protected relay",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Sync Gmail through protected relay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f77d59a9-05bb-44b2-bc1f-e74f22eed6c6",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}

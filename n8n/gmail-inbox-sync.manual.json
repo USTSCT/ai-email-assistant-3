@@ -1,0 +1,54 @@
+{
+  "name": "Mail Assistant — Manual Gmail Inbox Sync",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8d8474dc-8c8a-4fe7-b0d7-18b5b01d6371",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8003/sync",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "f5e1b6f8-75d2-4593-8686-53c1460d8872",
+      "name": "Sync Gmail inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Sync Gmail inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1f3b3cb6-e098-42fa-867b-6bb23fdd5668",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "tags": []
+}

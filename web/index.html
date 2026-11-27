@@ -11,6 +11,10 @@
     <header>
       <h1>Mail Assistant</h1>
       <p>Your inbox at a glance</p>
+      <div class="gmail-connection">
+        <a id="connect-gmail" href="/auth/google">Reconnect Gmail and approve inbox access</a>
+        <p id="auth-status" role="status" aria-live="polite">Checking Gmail connection…</p>
+      </div>
     </header>
 
     <section aria-labelledby="today-title">
@@ -20,6 +24,8 @@
 
     <section aria-labelledby="inbox-title">
       <h2 id="inbox-title">Inbox</h2>
+      <button id="sync-inbox" type="button">Sync real Gmail inbox</button>
+      <p id="sync-status" role="status" aria-live="polite">Connect Gmail with read-only access to import messages.</p>
 
       <form>
         <label>
@@ -82,14 +88,44 @@
       <h2 id="thread-title">Conversation</h2>
       <p id="thread-status" role="status" aria-live="polite">Select an email to view its conversation.</p>
       <div id="thread-messages" aria-live="polite"></div>
+      <section aria-labelledby="ai-assistant-title" class="ai-assistant">
+        <h3 id="ai-assistant-title">AI email assistant</h3>
+        <p>Request a classification, summary, next steps, or a reply draft. AI results can be wrong; review them.</p>
+        <label class="ai-consent">
+          <input id="ai-share-consent" type="checkbox">
+          I agree to send this selected conversation to the configured AI provider for this request.
+        </label>
+        <label for="ai-instruction">Optional instructions for a reply draft</label>
+        <input id="ai-instruction" type="text" maxlength="1000" placeholder="For example: keep it brief and friendly">
+        <div class="ai-actions">
+          <button type="button" data-ai-action="classify" disabled>Classify</button>
+          <button type="button" data-ai-action="summarize" disabled>Summarize</button>
+          <button type="button" data-ai-action="suggest_actions" disabled>Suggest next steps</button>
+          <button type="button" data-ai-action="draft_reply" disabled>Draft a reply</button>
+        </div>
+        <p id="ai-status" role="status" aria-live="polite">Choose a conversation first.</p>
+        <div id="ai-result" aria-live="polite"></div>
+      </section>
       <form id="draft-form">
         <label for="reply">Reply draft</label>
         <textarea id="reply" rows="5" maxlength="20000" placeholder="Write a draft reply…" disabled></textarea>
         <button id="save-draft" type="submit" disabled>Save draft</button>
+        <button id="review-send" type="button" disabled>Review demo reply</button>
         <p id="draft-status" role="status" aria-live="polite">Choose an email before drafting a reply.</p>
       </form>
     </section>
   </main>
+  <dialog id="send-dialog" aria-labelledby="send-dialog-title">
+    <h2 id="send-dialog-title">Review demo reply</h2>
+    <p id="send-recipient"></p>
+    <pre id="send-preview"></pre>
+    <p class="demo-send-note">Demo mode: this records the reply locally. It will not deliver an email.</p>
+    <p id="send-status" role="status" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button id="cancel-send" type="button">Back</button>
+      <button id="confirm-send" type="button">Record demo reply</button>
+    </div>
+  </dialog>
   <script src="app.js" defer></script>
 </body>
 </html>
